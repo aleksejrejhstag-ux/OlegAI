@@ -1,0 +1,6 @@
+{
+  "appId": "com.olegai.chat",
+  "appName": "OLEG AI",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

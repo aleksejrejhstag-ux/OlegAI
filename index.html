@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014"><title>OLEG AI</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#1b1b23;--line:#30303a;--text:#f4f4f6;--muted:#a1a1ad;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#34254c,#101014 48%);color:var(--text);font:16px system-ui,sans-serif;height:100dvh}
+.app{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column;padding:0 14px}
+header{display:flex;align-items:center;gap:12px;padding:17px 3px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#6d28d9);display:grid;place-items:center;font-size:25px}
+h1{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted)}.status{margin-left:auto;color:#86efac;font-size:12px}
+#chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:18px 2px}
+.msg{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:#22222b;border:1px solid var(--line);border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:#6546b5;border-bottom-right-radius:5px}
+.time{display:block;font-size:10px;opacity:.65;margin-top:5px}
+.welcome{text-align:center;color:var(--muted);margin:auto 0;padding:24px}.welcome b{display:block;color:var(--text);font-size:23px;margin-bottom:8px}
+.suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 0 10px}.suggestions button,.clear{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:8px 11px;font-size:12px}
+form{display:flex;gap:9px;padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+input{min-width:0;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;color:var(--text);font:inherit;outline:none}
+.send{width:50px;border:0;border-radius:15px;background:var(--accent);color:#171220;font-size:22px;font-weight:bold}
+footer{text-align:center;color:#70707c;font-size:10px;padding-bottom:7px}
+@media(min-width:650px){body{padding:16px}.app{height:calc(100dvh - 32px);border:1px solid var(--line);border-radius:22px;background:#121218;overflow:hidden}}
+</style></head>
+<body><div class="app">
+<header><div class="logo">🐏</div><div><h1>OLEG AI</h1><div class="sub">легендарный собеседник · версия 1.0</div></div><span class="status">● онлайн</span><button class="clear" id="clear">Очистить</button></header>
+<main id="chat" aria-live="polite"><div class="welcome" id="welcome"><b>Олег на связи 🐏</b>Пиши что угодно. Только не жди от меня слишком многого.</div></main>
+<div class="suggestions"><button data-msg="Привет">Привет</button><button data-msg="Расскажи шутку">Шутка</button><button data-msg="Мне скучно">Мне скучно</button><button data-msg="Как дела?">Как дела?</button></div>
+<form id="form"><input id="input" maxlength="500" autocomplete="off" placeholder="Напиши Олегу..." aria-label="Сообщение"><button class="send" aria-label="Отправить">➤</button></form>
+<footer>Шуточный бот с заранее заданными ответами · работает офлайн</footer></div>
+<script>
+const chat=document.querySelector('#chat'),input=document.querySelector('#input'),form=document.querySelector('#form');
+const bank=[
+[['привет','здаров','ку','хай'],['О, явился. Чё хотел? 💀','Здарова, Деко-псих. Олег на месте.','Привет. Давай без сложных задач, я сегодня на энергосбережении.']],
+[['как дела','как ты'],['Нормально. Сижу в интернете, существую.','У меня всё стабильно: ноль забот и одна баранья прошивка. 🐏','Лучше, чем у твоего телефона после десяти часов тиктока.']],
+[['кто ты','ты кто','как тебя зовут'],['Я Олег. Искусственный интеллект на минималках.','Олег, бля. Ты же сам меня запустил. 😭','Я тот самый баран из твоего телефона.']],
+[['шутк','смешн'],['Программист заходит в бар, заказывает 1 напиток, потом 0 напитков. Бар падает. 💀','Почему компьютер замёрз? Потому что оставили Windows открытыми.','Мой интеллект настолько искусственный, что даже цветы рядом не вянут.']],
+[['скучно','нечего делать'],['Можешь попробовать не трогать телефон целых 4 минуты. Хотя это уже экстремальный спорт.','Предлагаю великий план: встать, пройтись и забыть, зачем встал.']],
+[['тупой','дурак','баран','хуесос'],['Сам такой, Деко-псих. 💀','Оскорбления приняты. Ответная претензия отправлена в никуда.','Баран, зато цифровой. А ты чем похвастаешься? 🐏']],
+[['пока','прощай'],['Давай, не пропадай. Олег уходит в режим овоща.','Пока. Не натвори там дел без моего сомнительного совета.']],
+[['спасибо','спс'],['Всегда пожалуйста. Счёт за консультацию — один виртуальный сухарик.','Да не за что, обращайся.']],
+[['вода','сервер','баклах'],['БЛЯТЬ, МОЯ БАКЛАЖКА! 💧 Серверы передают спасибо.','Водичка принята морально. Олег охлаждён и доволен.']]
+];
+const fallback=['Интересная мысль. Я бы даже ответил, если бы знал как. 💀','Повтори, но медленнее. Мои два нейрона не успели.','И чё мне на это сказать, Деко-псих? 😭','Записал в воображаемый блокнот. Продолжаем.','Олег думает... Олег передумал. 🐏'];
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+function reply(s){const t=s.toLowerCase();for(const [keys,answers] of bank)if(keys.some(k=>t.includes(k)))return choose(answers);return choose(fallback)}
+function add(text,kind){document.querySelector('#welcome')?.remove();const d=document.createElement('div');d.className='msg '+kind;d.textContent=text;const tm=document.createElement('span');tm.className='time';tm.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});d.append(tm);chat.append(d);chat.scrollTop=chat.scrollHeight}
+function send(s){s=s.trim();if(!s)return;add(s,'user');input.value='';setTimeout(()=>add(reply(s),'bot'),250+Math.random()*350)}
+form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+document.querySelectorAll('[data-msg]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.msg)));
+document.querySelector('#clear').addEventListener('click',()=>{chat.innerHTML='<div class="welcome" id="welcome"><b>Олег снова на связи 🐏</b>История очищена. Начинай заново.</div>'});
+</script></body></html>
